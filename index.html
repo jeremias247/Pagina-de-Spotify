@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotify</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --verde-spotify: #1DB954;
+      --negro-spotify: #121212;
+      --gris-oscuro:   #181818;
+      --gris-medio:    #282828;
+      --texto-claro:   #FFFFFF;
+      --texto-gris:    #B3B3B3;
+    }
+    body { font-family: 'Montserrat', sans-serif; background-color: var(--negro-spotify); color: var(--texto-claro); padding-bottom: 90px; }
+    .navbar { background-color: #000 !important; }
+    .navbar-brand { color: var(--verde-spotify) !important; font-weight: 900; font-size: 1.5rem; }
+    .nav-link { color: var(--texto-gris) !important; font-weight: 600; transition: color 0.2s; }
+    .nav-link:hover { color: var(--texto-claro) !important; }
+    .hero { background: linear-gradient(180deg, #1a5e37 0%, var(--negro-spotify) 100%); padding: 80px 0 60px; }
+    .hero h1 { font-size: 3rem; font-weight: 900; }
+    .hero p { color: var(--texto-gris); font-size: 1.1rem; }
+    .btn-spotify { background-color: var(--verde-spotify); color: #000; font-weight: 700; border-radius: 50px; padding: 12px 32px; border: none; transition: transform 0.15s, background-color 0.2s; }
+    .btn-spotify:hover { background-color: #1ed760; transform: scale(1.04); color: #000; }
+    .btn-spotify-outline { background-color: transparent; color: var(--texto-claro); font-weight: 700; border-radius: 50px; padding: 11px 30px; border: 2px solid var(--texto-claro); transition: transform 0.15s; }
+    .btn-spotify-outline:hover { transform: scale(1.04); color: var(--texto-claro); border-color: var(--texto-claro); }
+    .seccion-cards { background-color: var(--negro-spotify); padding: 60px 0; }
+    .seccion-titulo { font-size: 1.6rem; font-weight: 700; margin-bottom: 24px; }
+    .card-spotify { background-color: var(--gris-oscuro); border: none; border-radius: 8px; transition: background-color 0.2s, transform 0.2s; cursor: pointer; }
+    .card-spotify:hover { background-color: var(--gris-medio); transform: translateY(-4px); }
+    .card-spotify .card-title { color: var(--texto-claro); font-weight: 700; font-size: 0.95rem; }
+    .card-spotify .card-text { color: var(--texto-gris); font-size: 0.85rem; }
+    .card-spotify img { border-radius: 4px; aspect-ratio: 1 / 1; object-fit: cover; }
+    .btn-play { background-color: var(--verde-spotify); border: none; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #000; opacity: 0; transition: opacity 0.2s, transform 0.2s; position: absolute; bottom: 12px; right: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+    .card-spotify:hover .btn-play { opacity: 1; transform: translateY(-2px); }
+    .img-wrapper { position: relative; }
+    footer { background-color: #000; color: var(--texto-gris); padding: 40px 0 20px; border-top: 1px solid #282828; }
+    footer h6 { color: var(--texto-claro); font-weight: 700; margin-bottom: 16px; }
+    footer a { color: var(--texto-gris); text-decoration: none; display: block; margin-bottom: 8px; font-size: 0.9rem; transition: color 0.2s; }
+    footer a:hover { color: var(--texto-claro); }
+    .footer-logo { font-size: 1.8rem; font-weight: 900; color: var(--verde-spotify); }
+    .footer-divider { border-color: #282828; margin: 24px 0; }
+    .footer-social a { display: inline-flex; align-items: center; justify-content: center; background-color: var(--gris-medio); color: var(--texto-claro); border-radius: 50%; width: 38px; height: 38px; font-size: 1rem; margin-right: 8px; transition: background-color 0.2s; }
+    .footer-social a:hover { background-color: #3e3e3e; color: var(--texto-claro); }
+    .player-bar { position: fixed; bottom: 0; left: 0; width: 100%; background-color: #181818; border-top: 1px solid #282828; padding: 10px 20px; z-index: 1000; }
+    .player-song-name { font-size: 0.85rem; font-weight: 600; }
+    .player-artist { font-size: 0.75rem; color: var(--texto-gris); }
+    .player-btn { background: none; border: none; color: var(--texto-gris); font-size: 1.2rem; transition: color 0.2s; padding: 0 8px; }
+    .player-btn:hover { color: var(--texto-claro); }
+    .btn-play-center { background: none; border: none; color: var(--texto-claro); font-size: 1.8rem; padding: 0 8px; }
+    .progress-bar-track { height: 4px; background-color: #535353; border-radius: 2px; flex: 1; margin: 0 10px; }
+    .progress-bar-fill { height: 100%; width: 30%; background-color: var(--verde-spotify); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+  <!--  NAVBAR — Barra de navegación
+       navbar-expand-lg = en desktop se expande, en móvil muestra hamburguesa -->
+
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="#"><i class="bi bi-spotify"></i> Spotify</a>
+
+      <!-- Botón hamburguesa solo visible en móvil -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNavbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Links del menú - se colapsan en móvil -->
+      <div class="collapse navbar-collapse" id="menuNavbar">
+        <ul class="navbar-nav ms-auto align-items-center gap-2">
+          <li class="nav-item"><a class="nav-link" href="#">Premium</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Soporte</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Descargar</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Registrarse</a></li>
+          <li class="nav-item"><a class="btn btn-spotify" href="#">Iniciar sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- HERO — Sección principal / portada-->
+  <section class="hero text-center">
+    <div class="container">
+      <!--GRID de Bootstrap: container > row > col
+        col-12 = ocupa todo el ancho en móvil
+        col-lg-8 = ocupa 8 de 12 columnas en desktop (queda centrado)
+        justify-content-center = centra la columna en la fila -->
+      <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+          <p class="text-uppercase fw-bold mb-2" style="color: var(--verde-spotify); letter-spacing: 2px;">
+            Música sin límites
+          </p>
+          <h1 class="mb-4">Escuchá la música que te gusta, sin interrupciones.</h1>
+          <p class="mb-5">Millones de canciones. Sin tarjeta de crédito.</p>
+
+          <!-- flex-wrap hace que los botones pasen a otra línea en pantallas pequeñas -->
+          <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="#" class="btn btn-spotify btn-lg">Empezar gratis</a>
+            <a href="#" class="btn btn-spotify-outline btn-lg">Conocer Premium</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!--SECCIÓN DE CARDS — Contenido principal -->
+  <section class="seccion-cards">
+    <div class="container">
+
+      <!-- FILA 1: Playlists -->
+      <h2 class="seccion-titulo">Playlists populares</h2>
+      <!--
+        BREAKPOINTS de Bootstrap:
+        row-cols-2     = 2 por fila en MÓVIL
+        row-cols-md-3  = 3 por fila en TABLET (≥768px)
+        row-cols-lg-6  = 6 por fila en DESKTOP (≥992px)
+        g-3            = gap (espacio) entre cards
+      -->
+      <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3 mb-5">
+
+        <div class="col">
+          <div class="card card-spotify p-3 h-100">
+            <div class="img-wrapper mb-3">
+              <img src="https://picsum.photos/seed/playlist1/200" class="img-fluid w-100" alt="Today's Top Hits" />
+              <button class="btn-play"><i class="bi bi-play-fill"></i></button>
+            </div>
+            <div class="card-body p-0">
+              <h6 class="card-title">Today's Top Hits</h6>
+              <p class="card-text">Los más escuchados ahora</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-spotify p-3 h-100">
+            <div class="img-wrapper mb-3">
+              <img src="https://picsum.photos/seed/playlist2/200" class="img-fluid w-100" alt="RapCaviar" />
+              <button class="btn-play"><i class="bi bi-play-fill"></i></button>
+            </div>
+            <div class="card-body p-0">
+              <h6 class="card-title">RapCaviar</h6>
+              <p class="card-text">El mejor rap del momento</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-spotify p-3 h-100">
+            <div class="img-wrapper mb-3">
+              <img src="https://picsum.photos/seed/playlist3/200" class="img-fluid w-100" alt="Vibe" />
+              <button class="btn-play"><i class="bi bi-play-fill"></i></button>
+            </div>
+            <div class="card-body p-0">
+              <h6 class="card-title">Vibe On</h6>
+              <p class="card-text">Buena vibra para todo el día</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-spotify p-3 h-100">
+            <div class="img-wrapper mb-3">
+              <img src="https://picsum.photos/seed/playlist4/200" class="img-fluid w-100" alt="Clasicos" />
+              <button class="btn-play"><i class="bi bi-play-fill"></i></button>
+            </div>
+            <div class="card-body p-0">
+              <h6 class="card-title">Clásicos</h6>
+              <p class="card-text">Los hits de siempre</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-spotify p-3 h-100">
+            <div class="img-wrapper mb-3">
+              <img src="https://picsum.photos/seed/playlist5/200" class="img-fluid w-100" alt="Lo-Fi" />
+              <button class="btn-play"><i class="bi bi-play-fill"></i></button>
+            </div>
+            <div class="card-body p-0">
+              <h6 class="card-title">Lo-Fi Beats</h6>
+              <p class="card-text">Para estudiar y concentrarte</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-spotify p-3 h-100">
+            <div class="img-wrapper mb-3">
+              <img src="https://picsum.photos/seed/playlist6/200" class="img-fluid w-100" alt="Workout" />
+              <button class="btn-play"><i class="bi bi-play-fill"></i></button>
+            </div>
+            <div class="card-body p-0">
+              <h6 class="card-title">Workout</h6>
+              <p class="card-text">Energía máxima para entrenar</p>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- fin fila playlists -->
+
+
+      <!-- FILA 2: Artistas -->
+      <h2 class="seccion-titulo">Artistas destacados</h2>
+      <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3 mb-4">
+
+        <div class="col">
+          <div class="card card-spotify p-3 h-100 text-center">
+            <div class="img-wrapper mb-3">
+              <!-- rounded-circle = imagen redonda (para artistas) -->
+              <img src="https://picsum.photos/seed/artist1/200" class="img-fluid w-100 rounded-circle" alt="Artista 1" />
+              <button class="btn-play"><i class="bi bi-play-fill"></i></button>
+            </div>
+            <div class="card-body p-0">
+              <h6 class="card-title">Luna Morales</h6>
+              <p class="card-text">Artista</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-spotify p-3 h-100 text-center">
+            <div class="img-wrapper mb-3">
+              <img src="https://picsum.photos/seed/artist2/200" class="img-fluid w-100 rounded-circle" alt="Artista 2" />
+              <button class="btn-play"><i class="bi bi-play-fill"></i></button>
+            </div>
+            <div class="card-body p-0">
+              <h6 class="card-title">El Faro</h6>
+              <p class="card-text">Artista</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-spotify p-3 h-100 text-center">
+            <div class="img-wrapper mb-3">
+              <img src="https://picsum.photos/seed/artist3/200" class="img-fluid w-100 rounded-circle" alt="Artista 3" />
+              <button class="btn-play"><i class="bi bi-play-fill"></i></button>
+            </div>
+            <div class="card-body p-0">
+              <h6 class="card-title">Noche Azul</h6>
+              <p class="card-text">Artista</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-spotify p-3 h-100 text-center">
+            <div class="img-wrapper mb-3">
+              <img src="https://picsum.photos/seed/artist4/200" class="img-fluid w-100 rounded-circle" alt="Artista 4" />
+              <button class="btn-play"><i class="bi bi-play-fill"></i></button>
+            </div>
+            <div class="card-body p-0">
+              <h6 class="card-title">Río Sur</h6>
+              <p class="card-text">Artista</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-spotify p-3 h-100 text-center">
+            <div class="img-wrapper mb-3">
+              <img src="https://picsum.photos/seed/artist5/200" class="img-fluid w-100 rounded-circle" alt="Artista 5" />
+              <button class="btn-play"><i class="bi bi-play-fill"></i></button>
+            </div>
+            <div class="card-body p-0">
+              <h6 class="card-title">Valentina K</h6>
+              <p class="card-text">Artista</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-spotify p-3 h-100 text-center">
+            <div class="img-wrapper mb-3">
+              <img src="https://picsum.photos/seed/artist6/200" class="img-fluid w-100 rounded-circle" alt="Artista 6" />
+              <button class="btn-play"><i class="bi bi-play-fill"></i></button>
+            </div>
+            <div class="card-body p-0">
+              <h6 class="card-title">Los Cuervos</h6>
+              <p class="card-text">Artista</p>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- fin fila artistas -->
+
+    </div><!-- fin container -->
+  </section>
+
+
+  <!--FOOTER — Pie de página -->
+  <footer>
+    <div class="container">
+      <div class="footer-logo mb-4">
+        <i class="bi bi-spotify"></i> Spotify
+      </div>
+      <!--
+        row-cols-2     = 2 columnas en móvil
+        row-cols-md-4  = 4 columnas en tablet/desktop
+      -->
+      <div class="row row-cols-2 row-cols-md-4 g-4 mb-4">
+        <div class="col">
+          <h6>Empresa</h6>
+          <a href="#">Acerca de</a>
+          <a href="#">Empleos</a>
+          <a href="#">Para la prensa</a>
+          <a href="#">Noticias</a>
+        </div>
+        <div class="col">
+          <h6>Comunidades</h6>
+          <a href="#">Para artistas</a>
+          <a href="#">Desarrolladores</a>
+          <a href="#">Publicidad</a>
+          <a href="#">Inversores</a>
+        </div>
+        <div class="col">
+          <h6>Links útiles</h6>
+          <a href="#">Soporte</a>
+          <a href="#">Reproductor web</a>
+          <a href="#">Selección de Spotify</a>
+        </div>
+        <div class="col">
+          <h6>Planes</h6>
+          <a href="#">Premium individual</a>
+          <a href="#">Premium duo</a>
+          <a href="#">Premium familiar</a>
+          <a href="#">Spotify Free</a>
+        </div>
+      </div>
+      <!-- Redes sociales -->
+      <div class="footer-social mb-4">
+        <a href="#"><i class="bi bi-instagram"></i></a>
+        <a href="#"><i class="bi bi-twitter-x"></i></a>
+        <a href="#"><i class="bi bi-facebook"></i></a>
+        <a href="#"><i class="bi bi-youtube"></i></a>
+      </div>
+      <hr class="footer-divider" />
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+        <small style="color:var(--texto-gris);">© 2025 Spotify AB</small>
+        <div class="d-flex gap-3 mt-2 mt-md-0">
+          <a href="#" style="font-size:0.8rem;">Legal</a>
+          <a href="#" style="font-size:0.8rem;">Privacidad</a>
+          <a href="#" style="font-size:0.8rem;">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
